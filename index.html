@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASTROZEESA — Founding Lab of Astrotonetics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #02050c;
+      --bg-mid: #060d1f;
+      --bg-glow: #0b1936;
+      --text-primary: #eef2ff;
+      --text-secondary: #98a6c4;
+      --hairline: rgba(210, 224, 255, 0.14);
+      --hairline-strong: rgba(230, 240, 255, 0.34);
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at 76% 18%, var(--bg-glow) 0%, var(--bg-mid) 36%, var(--bg-deep) 80%);
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 24px 0 20px;
+      border-bottom: 1px solid var(--hairline);
+      background: linear-gradient(to bottom, rgba(2, 5, 12, 0.88), rgba(2, 5, 12, 0.42), transparent);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-wordmark {
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      color: #ffffff;
+      text-shadow: 0 0 18px rgba(210, 228, 255, 0.45);
+      line-height: 1;
+    }
+
+    .brand-sub {
+      font-size: 0.65rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--sans);
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 6px 0;
+      border-bottom: 1px solid transparent;
+      transition: color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--hairline-strong);
+    }
+
+    /* Views */
+    main {
+      flex: 1;
+      padding: 64px 0 88px;
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Observatory / Opening Page */
+    .hero {
+      min-height: 62vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 760px;
+      padding: 36px 0 56px;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(2.8rem, 6.4vw, 5.2rem);
+      font-weight: 400;
+      line-height: 1.06;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      text-shadow: 0 0 32px rgba(215, 232, 255, 0.28);
+      margin-bottom: 28px;
+    }
+
+    .hero-lead {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      font-weight: 300;
+      color: var(--text-secondary);
+      max-width: 58ch;
+      margin-bottom: 40px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .ghost-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--hairline-strong);
+      color: var(--text-primary);
+      font-family: var(--sans);
+      font-size: 0.76rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 13px 26px;
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .ghost-btn:hover {
+      background: rgba(220, 235, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    /* Permanent Museum Plate */
+    .plate-section {
+      margin: 24px 0 72px;
+      border-top: 1px solid var(--hairline);
+      padding-top: 48px;
+    }
+
+    .plate-frame {
+      border: 1px solid var(--hairline);
+      background: rgba(4, 9, 20, 0.65);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .plate-frame img {
+      display: block;
+      width: 100%;
+      max-height: 620px;
+      object-fit: contain;
+      background: #02050c;
+    }
+
+    .plate-caption {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      padding-top: 6px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    /* Three-column Thesis Strip */
+    .thesis-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 36px;
+      border-top: 1px solid var(--hairline);
+      padding-top: 40px;
+    }
+
+    .thesis-item h3 {
+      font-family: var(--serif);
+      font-size: 1.45rem;
+      font-weight: 500;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .thesis-item p {
+      font-size: 0.92rem;
+      line-height: 1.75;
+      color: var(--text-secondary);
+      font-weight: 300;
+    }
+
+    /* Section Headers & Sub-blocks */
+    .section-header {
+      max-width: 740px;
+      margin-bottom: 52px;
+    }
+
+    .section-header h2 {
+      font-family: var(--serif);
+      font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+      font-weight: 400;
+      color: #ffffff;
+      margin-bottom: 18px;
+    }
+
+    .section-header p {
+      font-size: 1rem;
+      line-height: 1.8;
+      color: var(--text-secondary);
+      font-weight: 300;
+    }
+
+    .sub-block {
+      margin-top: 48px;
+      border-top: 1px solid var(--hairline);
+      padding-top: 36px;
+    }
+
+    .sub-title {
+      font-family: var(--serif);
+      font-size: 1.8rem;
+      font-weight: 400;
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+
+    .sub-lead {
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: var(--text-secondary);
+      font-weight: 300;
+      max-width: 70ch;
+      margin-bottom: 24px;
+    }
+
+    .tiers {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .tiers-three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .tier {
+      padding: 32px 24px;
+      border-right: 1px solid var(--hairline);
+    }
+
+    .tier:last-child {
+      border-right: none;
+    }
+
+    .tier-num {
+      font-size: 0.68rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .tier h3 {
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .tier p {
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      font-weight: 300;
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      margin: 28px 0 36px;
+    }
+
+    .metric-cell {
+      padding: 26px 24px;
+      border-right: 1px solid var(--hairline);
+    }
+
+    .metric-cell:last-child {
+      border-right: none;
+    }
+
+    .metric-val {
+      font-family: var(--serif);
+      font-size: 2.3rem;
+      color: #ffffff;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .metric-label {
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      font-weight: 300;
+    }
+
+    /* Founding Principles */
+    .principles-list {
+      border-top: 1px solid var(--hairline);
+    }
+
+    .principle-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 24px;
+      padding: 36px 0;
+      border-bottom: 1px solid var(--hairline);
+      align-items: baseline;
+    }
+
+    .principle-index {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      letter-spacing: 0.16em;
+      color: var(--text-secondary);
+    }
+
+    .principle-body h3 {
+      font-family: var(--serif);
+      font-size: 1.85rem;
+      font-weight: 400;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .principle-body p {
+      font-size: 0.95rem;
+      line-height: 1.75;
+      color: var(--text-secondary);
+      font-weight: 300;
+      max-width: 64ch;
+    }
+
+    /* Astrobot */
+    .bot-wrap {
+      max-width: 780px;
+      border-top: 1px solid var(--hairline);
+      padding-top: 32px;
+    }
+
+    .prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .prompt-chip {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--hairline);
+      color: var(--text-secondary);
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .prompt-chip:hover {
+      color: var(--text-primary);
+      border-color: var(--hairline-strong);
+      background: rgba(215, 232, 255, 0.08);
+    }
+
+    .chat-log {
+      min-height: 220px;
+      max-height: 380px;
+      overflow-y: auto;
+      border: 1px solid var(--hairline);
+      background: rgba(4, 9, 20, 0.58);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .msg {
+      max-width: 86%;
+      line-height: 1.65;
+      font-size: 0.92rem;
+      font-weight: 300;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      color: #ffffff;
+      border-right: 1px solid var(--hairline-strong);
+      padding-right: 12px;
+      text-align: right;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      color: var(--text-secondary);
+      border-left: 1px solid var(--hairline-strong);
+      padding-left: 12px;
+    }
+
+    .msg.bot strong {
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 12px;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: rgba(4, 9, 20, 0.72);
+      border: 1px solid var(--hairline);
+      color: var(--text-primary);
+      font-family: var(--sans);
+      font-size: 0.92rem;
+      padding: 13px 16px;
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--hairline-strong);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--hairline);
+      padding: 26px 0 34px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .thesis-grid { grid-template-columns: 1fr; }
+      .tiers { grid-template-columns: 1fr 1fr; }
+      .tiers-three { grid-template-columns: 1fr; }
+      .metrics-strip { grid-template-columns: 1fr; }
+      .metric-cell { border-right: none; border-bottom: 1px solid var(--hairline); }
+      .metric-cell:last-child { border-bottom: none; }
+      .tier { border-bottom: 1px solid var(--hairline); }
+      .tier:nth-child(2n) { border-right: none; }
+    }
+
+    @media (max-width: 600px) {
+      header { flex-direction: column; align-items: flex-start; }
+      nav { gap: 16px; }
+      .tiers { grid-template-columns: 1fr; }
+      .tier { border-right: none; }
+      .principle-row { grid-template-columns: 1fr; gap: 8px; }
+      .chat-form { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+  <div class="shell">
+    <header>
+      <div class="brand" onclick="switchView('observatory')">
+        <span class="brand-wordmark">ASTROZEESA</span>
+        <span class="brand-sub">Founding Lab of Astrotonetics</span>
+      </div>
+      <nav aria-label="Primary navigation">
+        <button class="nav-btn active" data-view="observatory">Observatory</button>
+        <button class="nav-btn" data-view="astrozeesa">ASTROZEESA</button>
+        <button class="nav-btn" data-view="neurozeesa">NEUROZEESA</button>
+        <button class="nav-btn" data-view="astrotonetics">Astrotonetics</button>
+        <button class="nav-btn" data-view="principles">Founding Principles</button>
+        <button class="nav-btn" data-view="astrobot">Astrobot</button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Observatory -->
+      <section id="view-observatory" class="view active">
+        <div class="hero">
+          <div class="eyebrow">ASTROZEESA &middot; Founding Lab of Astrotonetics</div>
+          <h1 class="hero-title">The human body is physics made real.</h1>
+          <p class="hero-lead">
+            Biology is downstream of physics. Across gravitational, radiative, and thermodynamic regimes beyond Earth, living systems require continuous physical stewardship to remain coherent.
+          </p>
+          <div class="hero-actions">
+            <button class="ghost-btn" onclick="switchView('astrozeesa')">About ASTROZEESA</button>
+            <button class="ghost-btn" onclick="switchView('astrotonetics')">Explore Astrotonetics</button>
+            <button class="ghost-btn" onclick="switchView('astrobot')">Consult Astrobot</button>
+          </div>
+        </div>
+
+        <div class="plate-section" id="plate-section">
+          <figure class="plate-frame">
+            <img
+              src="logo.jpg"
+              alt="ASTROZEESA observatory plate"
+              onerror="document.getElementById('plate-section').style.display='none';"
+            />
+            <figcaption class="plate-caption">
+              <span>Plate I</span>
+              <span>ASTROZEESA Archive</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="thesis-grid">
+          <div class="thesis-item">
+            <h3>Downstream Law</h3>
+            <p>Cellular signaling, circulation, and adaptation unfold inside physical boundary conditions. When the environment shifts, biology responds to the physics first.</p>
+          </div>
+          <div class="thesis-item">
+            <h3>Active Couplings</h3>
+            <p>Rather than waiting for passive drift, closed-loop regulation tracks physiological state alongside ambient radiation and mechanical load.</p>
+          </div>
+          <div class="thesis-item">
+            <h3>Stewardship</h3>
+            <p>Deep-space endurance depends on precision rather than brute shielding—keeping human physiology anchored to the rhythms that sustain it.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- About ASTROZEESA -->
+      <section id="view-astrozeesa" class="view">
+        <div class="section-header">
+          <div class="eyebrow">Organization &amp; Mission</div>
+          <h2>ASTROZEESA</h2>
+          <p>
+            ASTROZEESA is a solo-founded independent research and educational initiative built to bridge human physiology with astrophysics and create accessible astronomy guidance for learners in underserved regions.
+          </p>
+        </div>
+
+        <div class="principles-list">
+          <article class="principle-row">
+            <div class="principle-index">I</div>
+            <div class="principle-body">
+              <h3>Unified Physical Laws</h3>
+              <p>Human physiology is not separate from the universe; it is an expression of the same physical laws that govern celestial matter, radiation, and motion.</p>
+            </div>
+          </article>
+          <article class="principle-row">
+            <div class="principle-index">II</div>
+            <div class="principle-body">
+              <h3>Accessible Astronomy Guidance</h3>
+              <p>Designed to open clear conceptual entry points and educational mentorship for students in underserved communities across South Asia and beyond who lack institutional roadmaps.</p>
+            </div>
+          </article>
+          <article class="principle-row">
+            <div class="principle-index">III</div>
+            <div class="principle-body">
+              <h3>Cosmic &amp; Planetary Stewardship</h3>
+              <p>Committed to protecting the cosmos rather than cluttering or neglecting it—treating space exploration as a discipline that deepens responsibility toward Earth.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- NEUROZEESA -->
+      <section id="view-neurozeesa" class="view">
+        <div class="section-header">
+          <div class="eyebrow">Cognitive Health Prototype &middot; MIT Solve Origin</div>
+          <h2>NEUROZEESA</h2>
+          <p>
+            The journey of ASTROZEESA began with NEUROZEESA, the first prototype built under the organization for MIT Solve to address brain fog—a cognitive fatigue that became widespread after the pandemic due to sustained increases in screen time.
+          </p>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-cell">
+            <div class="metric-val">68%</div>
+            <div class="metric-label">Unmonitored cognitive fatigue observed in sustained digital work without real-time pacing cues.</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-val">0.4s</div>
+            <div class="metric-label">Cognitive micro-lags reflecting executive latency and attention friction under prolonged screen exposure.</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-val">100%</div>
+            <div class="metric-label">Focus on early signal detection to intervene before severe autonomic burnout sets in.</div>
+          </div>
+        </div>
+
+        <div class="sub-block">
+          <h3 class="sub-title">3-Tier Cognitive Pacing Engine</h3>
+          <p class="sub-lead">
+            Frames post-pandemic screen haze as measurable autonomic and cognitive friction—translating human-factors pacing from digital environments into aerospace telemetry.
+          </p>
+          <div class="tiers tiers-three">
+            <div class="tier">
+              <div class="tier-num">Tier 1</div>
+              <h3>Micro-Latency Telemetry</h3>
+              <p>Tracks typing cadences, response delays, and visual focus shifts to surface early signs of brain fog.</p>
+            </div>
+            <div class="tier">
+              <div class="tier-num">Tier 2</div>
+              <h3>Autonomic Sync</h3>
+              <p>Correlates heart-rate variability and circadian light exposure to pinpoint recurring cognitive fog windows.</p>
+            </div>
+            <div class="tier">
+              <div class="tier-num">Tier 3</div>
+              <h3>Countermeasure Pacing</h3>
+              <p>Delivers timely biological pacing prompts before executive clarity and attention fall below baseline.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Astrotonetics -->
+      <section id="view-astrotonetics" class="view">
+        <div class="section-header">
+          <div class="eyebrow">Discipline &amp; Architecture</div>
+          <h2>Astrotonetics</h2>
+          <p>
+            Astrotonetics is the closed-loop regulation of living physiology in non-terrestrial physical regimes—linking real-time sensing, physical modeling, targeted actuation, and continuous feedback.
+          </p>
+        </div>
+
+        <div class="tiers">
+          <div class="tier">
+            <div class="tier-num">Tier I</div>
+            <h3>Sensing</h3>
+            <p>Continuous external dosimetry and biometric telemetry via wearable textiles and optical monitoring.</p>
+          </div>
+          <div class="tier">
+            <div class="tier-num">Tier II</div>
+            <h3>Modeling</h3>
+            <p>Real-time GEANT4 damage probability and SANS modeling to compute sub-cellular risk and optical dosing parameters.</p>
+          </div>
+          <div class="tier">
+            <div class="tier-num">Tier III</div>
+            <h3>Actuation</h3>
+            <p>Near-infrared smart garments driving upconversion nanoparticles and optogenetic switches for targeted repair and vascular tone.</p>
+          </div>
+          <div class="tier">
+            <div class="tier-num">Tier IV</div>
+            <h3>Feedback</h3>
+            <p>Intracellular bioluminescent verification that closes the loop and modulates illumination once homeostasis returns.</p>
+          </div>
+        </div>
+
+        <div class="sub-block">
+          <h3 class="sub-title">Biological Mechanics &amp; Deep-Space Failure Modes</h3>
+          <p class="sub-lead">
+            Addresses ionizing galactic cosmic radiation, microgravity musculoskeletal unloading, and cephalad fluid shifts through pre-flight genetic provisioning and closed-loop photonic control.
+          </p>
+          <div class="tiers tiers-three">
+            <div class="tier">
+              <div class="tier-num">Pathway A</div>
+              <h3>RAD51 &amp; BRCA1</h3>
+              <p>High-fidelity homologous recombination and DNA double-strand break repair triggered under ionizing exposure.</p>
+            </div>
+            <div class="tier">
+              <div class="tier-num">Pathway B</div>
+              <h3>Nrf2 &amp; SOD2</h3>
+              <p>Antioxidant defense pathways neutralizing reactive oxygen species to preserve cellular ATP synthesis.</p>
+            </div>
+            <div class="tier">
+              <div class="tier-num">Pathway C</div>
+              <h3>Runx2 &amp; Hemodynamics</h3>
+              <p>Osteogenic transcriptional pulses paired with optogenetic vascular tone regulation to counter bone loss and fluid shifts.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Founding Principles -->
+      <section id="view-principles" class="view">
+        <div class="section-header">
+          <div class="eyebrow">Catalog of Axioms</div>
+          <h2>Founding Principles</h2>
+          <p>Four foundational premises guiding every inquiry inside the ASTROZEESA observatory.</p>
+        </div>
+
+        <div class="principles-list">
+          <article class="principle-row">
+            <div class="principle-index">01</div>
+            <div class="principle-body">
+              <h3>Biology Is Downstream of Physics</h3>
+              <p>Living architecture obeys force, energy, and gradient laws. Understanding biological resilience begins with the physical fields surrounding the cell.</p>
+            </div>
+          </article>
+          <article class="principle-row">
+            <div class="principle-index">02</div>
+            <div class="principle-body">
+              <h3>Environment Sets the Threshold</h3>
+              <p>Terrestrial physiology assumes Earth's gravity, atmosphere, and magnetic shield. Changing those inputs rewrites what equilibrium requires.</p>
+            </div>
+          </article>
+          <article class="principle-row">
+            <div class="principle-index">03</div>
+            <div class="principle-body">
+              <h3>Precision Over Brute Force</h3>
+              <p>Effective protection comes from timely, calibrated intervention guided by live state rather than static, oversized barriers.</p>
+            </div>
+          </article>
+          <article class="principle-row">
+            <div class="principle-index">04</div>
+            <div class="principle-body">
+              <h3>Earth Remains the Measure</h3>
+              <p>Every deep-space countermeasure is benchmarked against the coherent physical baseline under which human life evolved.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Astrobot -->
+      <section id="view-astrobot" class="view">
+        <div class="section-header">
+          <div class="eyebrow">Focused 4-Question Prototype</div>
+          <h2>Astrobot</h2>
+          <p>A focused 4-question prototype for concise answers about ASTROZEESA, NEUROZEESA, and the core principles of astrotonetics.</p>
+        </div>
+
+        <div class="bot-wrap">
+          <div class="prompts">
+            <button class="prompt-chip" onclick="askPreset('Who founded ASTROZEESA?')">Who founded ASTROZEESA?</button>
+            <button class="prompt-chip" onclick="askPreset('What is astrotonetics?')">What is astrotonetics?</button>
+            <button class="prompt-chip" onclick="askPreset('What is NEUROZEESA?')">What is NEUROZEESA?</button>
+            <button class="prompt-chip" onclick="askPreset('How does the closed-loop system work?')">Closed-loop architecture?</button>
+          </div>
+
+          <div class="chat-log" id="chat-log" aria-live="polite">
+            <div class="msg bot"><strong>Astrobot:</strong> Focused 4-question prototype. Select one of the four prompts above or ask about ASTROZEESA, NEUROZEESA, or astrotonetics.</div>
+          </div>
+
+          <form class="chat-form" id="chat-form">
+            <input
+              type="text"
+              class="chat-input"
+              id="chat-input"
+              placeholder="Ask a question..."
+              autocomplete="off"
+              required
+            />
+            <button type="submit" class="ghost-btn">Send</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>ASTROZEESA</span>
+      <span>Founding Lab of Astrotonetics</span>
+    </footer>
+  </div>
+
+  <script>
+    // Navigation
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const views = document.querySelectorAll('.view');
+
+    function switchView(name) {
+      views.forEach((v) => v.classList.toggle('active', v.id === 'view-' + name));
+      navButtons.forEach((b) => b.classList.toggle('active', b.dataset.view === name));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    navButtons.forEach((btn) => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    // Astrobot Q&A (Focused 4-Question Prototype)
+    const chatLog = document.getElementById('chat-log');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+
+    function getBotReply(raw) {
+      const q = raw.toLowerCase();
+
+      if (q.includes('founder') || q.includes('founded') || q.includes('who started') || q.includes('who created') || q.includes('who made') || q.includes('zeenathan')) {
+        return 'ASTROZEESA is a solo-founded independent research and educational initiative founded by Zeenathan Salsabil, bridging human physiology with astrophysics and cosmic stewardship.';
+      }
+      if (q.includes('neurozeesa') || q.includes('brain fog') || q.includes('solve')) {
+        return 'NEUROZEESA is the first prototype built under ASTROZEESA for MIT Solve to address post-pandemic screen-induced brain fog through a 3-tier cognitive pacing engine.';
+      }
+      if (q.includes('closed-loop') || q.includes('closed loop') || q.includes('tier') || q.includes('architecture')) {
+        return 'Astrotonetics links four tiers: Sensing (dosimetry & biometrics), Modeling (GEANT4 & SANS), Actuation (NIR smart garments, UCNPs, and optogenetics), and Feedback (bioluminescent verification).';
+      }
+      if (q.includes('astrotonetics') || q.includes('philosophy') || q.includes('thesis') || q.includes('physics') || q.includes('biology')) {
+        return 'Astrotonetics is the closed-loop regulation of living physiology in non-terrestrial physical regimes—built on the premise that human physiology is an expression of the same physical laws as the cosmos.';
+      }
+      if (q.includes('hello') || q.includes('hi') || q.includes('hey')) {
+        return 'Welcome to ASTROZEESA. This Astrobot prototype covers four core questions: founder, astrotonetics, NEUROZEESA, and closed-loop architecture.';
+      }
+      return 'This Astrobot prototype is focused on four questions: (1) Who founded ASTROZEESA, (2) What is astrotonetics, (3) What is NEUROZEESA, and (4) How the closed-loop system works.';
+    }
+
+    function appendMessage(text, role) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + role;
+      if (role === 'bot') {
+        const label = document.createElement('strong');
+        label.textContent = 'Astrobot: ';
+        div.appendChild(label);
+        div.appendChild(document.createTextNode(text));
+      } else {
+        div.textContent = text;
+      }
+      chatLog.appendChild(div);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function handleQuestion(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      appendMessage(clean, 'user');
+      setTimeout(() => appendMessage(getBotReply(clean), 'bot'), 180);
+    }
+
+    function askPreset(text) {
+      handleQuestion(text);
+    }
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleQuestion(chatInput.value);
+      chatInput.value = '';
+    });
+
+    // Animated Observatory Starfield + Gigantic Radiant Whitish Star
+    const canvas = document.getElementById('sky-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = 0;
+    let height = 0;
+    let stars = [];
+
+    function initSky() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const count = Math.min(180, Math.floor((width * height) / 7200));
+      stars = Array.from({ length: count }, (_, i) => {
+        const isSparkle = i % 7 === 0;
+        const isEightPoint = i % 21 === 0;
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: isSparkle ? 1.2 + Math.random() * 1.4 : 0.45 + Math.random() * 1.05,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.35 + Math.random() * 0.9,
+          baseAlpha: isSparkle ? 0.6 : 0.25 + Math.random() * 0.45,
+          sparkle: isSparkle,
+          eight: isEightPoint
+        };
+      });
+    }
+
+    function drawSpikeStar(x, y, size, alpha, eightPoint) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = alpha;
+
+      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 2.2);
+      glow.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      glow.addColorStop(0.28, 'rgba(220, 234, 255, 0.55)');
+      glow.addColorStop(1, 'rgba(180, 205, 255, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      const drawPair = (angle, length, thickness) => {
+        ctx.save();
+        ctx.rotate(angle);
+        const grad = ctx.createLinearGradient(-length, 0, length, 0);
+        grad.addColorStop(0, 'rgba(255,255,255,0)');
+        grad.addColorStop(0.5, 'rgba(255,255,255,0.95)');
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(-length, 0);
+        ctx.lineTo(0, -thickness);
+        ctx.lineTo(length, 0);
+        ctx.lineTo(0, thickness);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      };
+
+      drawPair(0, size * 3.1, Math.max(0.5, size * 0.14));
+      drawPair(Math.PI / 2, size * 3.1, Math.max(0.5, size * 0.14));
+      if (eightPoint) {
+        drawPair(Math.PI / 4, size * 1.9, Math.max(0.4, size * 0.1));
+        drawPair(-Math.PI / 4, size * 1.9, Math.max(0.4, size * 0.1));
+      }
+      ctx.restore();
+    }
+
+    function drawRadiantStar(t) {
+      const sx = width * 0.78;
+      const sy = height * 0.2;
+      const pulse = 1 + Math.sin(t * 0.00055) * 0.04;
+      const outer = Math.max(150, Math.min(width, height) * 0.27) * pulse;
+
+      const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, outer);
+      halo.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+      halo.addColorStop(0.08, 'rgba(236, 244, 255, 0.72)');
+      halo.addColorStop(0.24, 'rgba(170, 200, 255, 0.22)');
+      halo.addColorStop(0.58, 'rgba(90, 130, 220, 0.06)');
+      halo.addColorStop(1, 'rgba(10, 20, 48, 0)');
+
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(sx, sy, outer, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawSpikeStar(sx, sy, outer * 0.22, 0.92, true);
+    }
+
+    function render(t) {
+      ctx.clearRect(0, 0, width, height);
+      drawRadiantStar(t);
+
+      for (const s of stars) {
+        const twinkle = 0.55 + 0.45 * Math.sin(t * 0.001 * s.speed + s.phase);
+        const alpha = Math.min(1, s.baseAlpha * twinkle);
+        if (s.sparkle) {
+          drawSpikeStar(s.x, s.y, s.r * 2.2, alpha, s.eight);
+        } else {
+          ctx.fillStyle = `rgba(228, 238, 255, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(render);
+    }
+
+    window.addEventListener('resize', initSky);
+    initSky();
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
